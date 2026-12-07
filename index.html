@@ -113,10 +113,17 @@ h1{font:600 clamp(28px,4vw,36px)/1.1 "Cormorant Garamond",Georgia,serif;margin:4
 .x:hover{color:var(--ink)}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap;font-size:14px;color:var(--soft)}
 .reset{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;font-size:14px}
+body.locked #addf,body.locked .x,body.locked #reset,body.locked #out{display:none}
+body:not(.locked) #pinf{display:none}
 </style>
 <details class="admin" id="admin">
   <summary>Administrar artículos <span class="n" id="count"></span></summary>
   <div class="inner">
+    <form class="addf" id="pinf" autocomplete="off">
+      <label for="pinIn" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Clave para editar</label>
+      <input id="pinIn" type="password" maxlength="20" placeholder="Clave para editar la lista">
+      <button class="add" type="submit">Entrar</button>
+    </form>
     <form class="addf" id="addf" autocomplete="off">
       <label for="newItem" class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Nuevo artículo</label>
       <input id="newItem" maxlength="40" placeholder="Nuevo artículo, por ejemplo Abanico">
@@ -125,7 +132,7 @@ h1{font:600 clamp(28px,4vw,36px)/1.1 "Cormorant Garamond",Georgia,serif;margin:4
     <p class="msg" id="msg" aria-live="polite"></p>
     <ul class="list" id="list"></ul>
     <div class="foot">
-      <span>Los cambios se guardan en este dispositivo.</span>
+      <span id="sync" aria-live="polite">Los cambios se guardan en este dispositivo.</span>
       <button class="reset" id="reset" type="button">Restaurar lista original</button>
     </div>
   </div>
@@ -160,6 +167,12 @@ h1{font:600 clamp(28px,4vw,36px)/1.1 "Cormorant Garamond",Georgia,serif;margin:4
 
 <script>
 {
+/* ===== SINCRONIZACIÓN =====
+   Pega entre las comillas la URL de tu Apps Script (termina en /exec).
+   Si se deja vacía, cada dispositivo guarda su propia lista. */
+const API="https://script.google.com/macros/s/AKfycbxT3vwwAxC_SOIOfVE6hxTlvJt8jD246z1uFSySE8uIiKHhi2Cc8CnnK1xvmpP5IXhwnQ/exec";
+const POLL=15000;
+
 const DEF=["Pachón","Chanclas","Llavero","Destapador","Lapicero","Tictac","Funda para cerveza","Botella","Sudadero","Playera","Gorra","Tarro"];
 const REN={"Pachones":"Pachón","Clanclas":"Chanclas","Clancla":"Chanclas","Llaveros":"Llavero","Destapadores":"Destapador","Lapiceros":"Lapicero","Tictacs":"Tictac","Fundas para cerezas":"Funda para cerveza","Funda para cereza":"Funda para cerveza","Botellas":"Botella","Sudaderos":"Sudadero","Playeras":"Playera","Gorras":"Gorra","Tarros":"Tarro"};
 const KEY="ruleta-merch-boda-v1";
@@ -170,9 +183,15 @@ const slow=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const logo=$("logo"),noLogo=()=>hub.classList.add("nologo");
 logo.addEventListener("error",noLogo);if(logo.complete&&!logo.naturalWidth)noLogo();
 let items=load(),rot=0,spinning=false,undoFn=null,tt=0,armed=0,at=0;
+const META=KEY+"-meta",PINK=KEY+"-pin",sync=$("sync");
+let meta={pending:false},pin=null,pushing=false,again=false,ver=0;
+try{meta=JSON.parse(localStorage.getItem(META))||meta;pin=localStorage.getItem(PINK)}catch(e){}
+const canEdit=()=>!API||!!pin;
 
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v)&&v.every(s=>typeof s==="string")){const out=[];for(const s of v){const t=REN[s]||s;if(!out.some(x=>x.toLowerCase()===t.toLowerCase()))out.push(t)}return out}}catch(e){}return DEF.slice()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+function save(){store();ver++;if(API){meta.pending=true;saveMeta();push()}}
+function saveMeta(){try{localStorage.setItem(META,JSON.stringify(meta))}catch(e){}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function col(i,n){let k=i%PAL.length;if(n>1&&i===n-1&&k===0)k=2;return PAL[k]}
 function rnd(){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296}catch(e){return Math.random()}}
@@ -218,6 +237,7 @@ function render(){
   const none=!items.length;
   $("empty").hidden=!none;hub.hidden=none;
   go.disabled=none||spinning;hub.disabled=spinning;
+  document.body.classList.toggle("locked",!canEdit());
 }
 
 function spin(){
@@ -235,7 +255,7 @@ function show(name){won.textContent=name;veil.hidden=false;$("ok").focus()}
 function hide(){veil.hidden=true;go.focus()}
 
 function remove(i){
-  if(spinning||i<0||i>=items.length)return;
+  if(spinning||!canEdit()||i<0||i>=items.length)return;
   const name=items[i];items.splice(i,1);save();render();
   showT(`Quitaste «${name}»`,()=>{if(!items.some(x=>x.toLowerCase()===name.toLowerCase()))items.splice(Math.min(i,items.length),0,name);save();render()});
 }
@@ -253,6 +273,7 @@ list.addEventListener("click",e=>{const b=e.target.closest(".x");if(b)remove(+b.
 
 $("addf").addEventListener("submit",e=>{
   e.preventDefault();
+  if(!canEdit())return;
   if(spinning){msg.textContent="Espera a que la ruleta se detenga.";return}
   const v=input.value.trim().replace(/\s+/g," ");
   if(!v){msg.textContent="Escribe el nombre del artículo.";return}
@@ -262,14 +283,64 @@ $("addf").addEventListener("submit",e=>{
 });
 
 reset.addEventListener("click",()=>{
-  if(spinning)return;
+  if(spinning||!canEdit())return;
   if(!armed){armed=1;reset.textContent="Toca otra vez para confirmar";clearTimeout(at);at=setTimeout(()=>{armed=0;reset.textContent="Restaurar lista original"},4000);return}
   armed=0;clearTimeout(at);reset.textContent="Restaurar lista original";
   const prev=items.slice();items=DEF.slice();save();render();
   showT("Lista original restaurada",()=>{items=prev;save();render()});
 });
 
+/* ----- Sincronización con Google Sheets ----- */
+function status(t){if(API)sync.textContent=t}
+function clean(a){const out=[];for(const x of a){const t=String(x).trim().slice(0,40);if(t&&out.length<40&&!out.some(y=>y.toLowerCase()===t.toLowerCase()))out.push(t)}return out}
+function req(u,o){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);return fetch(u,Object.assign({signal:c.signal,cache:"no-store"},o||{})).finally(()=>clearTimeout(t))}
+async function call(body){
+  const r=await req(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
+  return r.json();
+}
+async function push(){
+  if(!API||!pin)return;
+  if(pushing){again=true;return}
+  pushing=true;status("Guardando cambios…");
+  try{
+    const d=await call({pin,items});
+    if(d&&d.ok){if(!again){meta.pending=false;saveMeta()}status("Lista sincronizada en todos los dispositivos.")}
+    else if(d&&d.error==="pin"){forget();status("La clave cambió. Escríbela de nuevo para editar.")}
+    else status("No se pudo guardar. Se volverá a intentar.");
+  }catch(e){status("Sin internet: los cambios se enviarán cuando vuelva la conexión.")}
+  pushing=false;
+  if(again){again=false;push()}
+}
+let pulling=false;
+async function pull(){
+  if(!API||document.hidden||pulling)return;
+  if(meta.pending&&pin)return push();
+  const v=ver;pulling=true;
+  try{
+    const r=await req(API+(API.includes("?")?"&":"?")+"t="+Date.now());
+    const d=await r.json();
+    if(!d||!Array.isArray(d.items))throw 0;
+    const remote=clean(d.items);
+    if(v===ver&&!spinning&&!pushing&&!meta.pending&&JSON.stringify(remote)!==JSON.stringify(items)){items=remote;store();render()}
+    status("Lista sincronizada en todos los dispositivos.");
+  }catch(e){status("Sin internet: se usa la última lista guardada en este dispositivo.")}
+  pulling=false;
+}
+function forget(){pin=null;try{localStorage.removeItem(PINK)}catch(e){}render()}
+$("pinf").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const pi=$("pinIn"),v=pi.value.trim();
+  if(!v)return;
+  msg.textContent="Verificando…";
+  try{
+    const d=await call({pin:v,check:true});
+    if(d&&d.ok){pin=v;try{localStorage.setItem(PINK,v)}catch(err){}pi.value="";msg.textContent="Listo, ya puedes editar la lista.";render();if(meta.pending)push()}
+    else msg.textContent="Clave incorrecta.";
+  }catch(err){msg.textContent="Necesitas internet para verificar la clave."}
+});
+
 render();
+if(API){status("Conectando…");pull();setInterval(pull,POLL);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});addEventListener("online",pull)}
 
 /* Modo sin internet: guarda la página en el iPad la primera vez que se abre con internet */
 if("serviceWorker" in navigator&&window.isSecureContext){try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}
