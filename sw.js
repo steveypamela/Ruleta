@@ -1,10 +1,12 @@
 /* Ruleta de recuerdos — guarda la página para que funcione sin internet.
    Va en la raíz del repo, junto a index.html. */
-const CACHE = "ruleta-v1";
+const CACHE = "ruleta-v2";
 const CORE = ["./", "./index.html"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE)
+    .then(c => c.addAll(CORE).then(() => c.add("./logo.png").catch(() => {})))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {

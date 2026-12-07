@@ -66,7 +66,10 @@ h1{font:600 clamp(28px,4vw,36px)/1.1 "Cormorant Garamond",Georgia,serif;margin:4
 .rim{fill:none;stroke:var(--rim);stroke-width:12}.bulb{fill:var(--bg)}.blank{fill:var(--card);stroke:var(--line);stroke-width:2}
 .pin{position:absolute;left:50%;top:-1.5%;width:clamp(26px,7.5%,52px);height:auto;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 3px 4px rgb(0 0 0/.25))}
 .pp{fill:var(--btn)}.pc{fill:var(--card)}
-.hub{position:absolute;left:50%;top:50%;width:23%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:4px solid var(--card);background:var(--btn);color:var(--btnInk);padding:0;z-index:2;box-shadow:0 4px 14px rgb(0 0 0/.25);display:grid;place-content:center;line-height:1}
+.hub{position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:5px solid var(--rim);background:#fffdf9;color:#1f2f4a;padding:0;z-index:2;box-shadow:0 4px 14px rgb(0 0 0/.25);display:grid;place-items:center;line-height:1;overflow:hidden}
+.hub img{width:68%;height:68%;object-fit:contain;display:block;pointer-events:none}
+.hub b,.hub span{display:none}
+.hub.nologo{place-content:center}.hub.nologo img{display:none}.hub.nologo b,.hub.nologo span{display:block}
 .hub b{font:600 clamp(20px,4.2vw,30px)/1 "Cormorant Garamond",Georgia,serif;font-size:clamp(20px,7cqw,52px)}
 .hub span{font-size:13px;font-size:clamp(13px,2.6cqw,19px);font-weight:500;margin-top:4px}
 .hub:disabled,.go:disabled{cursor:default}
@@ -86,7 +89,7 @@ h1{font:600 clamp(28px,4vw,36px)/1.1 "Cormorant Garamond",Georgia,serif;margin:4
 <section class="stage" aria-label="Ruleta de artículos">
   <svg class="pin" viewBox="0 0 34 44" aria-hidden="true"><path class="pp" d="M17 43C10 31 2 23 2 16A15 15 0 0 1 32 16C32 23 24 31 17 43Z"/><circle class="pc" cx="17" cy="16" r="5"/></svg>
   <svg id="wheel" viewBox="-200 -200 400 400" role="img" aria-label="Ruleta con los artículos de merch"></svg>
-  <button class="hub" id="hub" aria-label="Girar la ruleta"><b>S&amp;P</b><span>Girar</span></button>
+  <button class="hub" id="hub" aria-label="Girar la ruleta"><img id="logo" src="logo.png" alt=""><b>S&amp;P</b><span>Girar</span></button>
   <p class="empty" id="empty" hidden>Agrega artículos abajo para poder girar.</p>
 </section>
 <button class="go" id="go">Girar la ruleta</button>
@@ -164,6 +167,8 @@ const PAL=[["#24395a","#ffffff"],["#b9d2ca","#1f2f4a"],["#6f8f83","#ffffff"],["#
 const $=id=>document.getElementById(id);
 const wheel=$("wheel"),list=$("list"),go=$("go"),hub=$("hub"),veil=$("veil"),won=$("won"),toast=$("toast"),msg=$("msg"),input=$("newItem"),reset=$("reset");
 const slow=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const logo=$("logo"),noLogo=()=>hub.classList.add("nologo");
+logo.addEventListener("error",noLogo);if(logo.complete&&!logo.naturalWidth)noLogo();
 let items=load(),rot=0,spinning=false,undoFn=null,tt=0,armed=0,at=0;
 
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v)&&v.every(s=>typeof s==="string")){const out=[];for(const s of v){const t=REN[s]||s;if(!out.some(x=>x.toLowerCase()===t.toLowerCase()))out.push(t)}return out}}catch(e){}return DEF.slice()}
