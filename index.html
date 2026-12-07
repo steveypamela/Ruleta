@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ruleta de recuerdos</title>
+<meta name="claude:search" content="Ruleta de recuerdos para una boda: los invitados tocan Girar y la rueda elige al azar un artículo de merch, como pachones, llaveros, gorras o playeras. Incluye un panel para agregar o quitar artículos y deshacer cambios. Estilo elegante de papelería de boda en azul marino, azul polvoso, eucalipto y salvia, como una rueda de la fortuna de fiesta.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: formal y tierna, como la papelería de la boda; festiva sin ruido
+   IDEA: una rueda de la fortuna de feria vestida de invitación de boda
+   PICTURE: la ruleta grande al centro, aro marino con focos, ramitas de eucalipto en las esquinas
+   COLOUR and TYPE: fondo nude, marino dominante, azul polvoso, eucalipto, salvia y sea glass; Cormorant Garamond (itálica para los nombres) y Jost
+   LAYOUT: una columna centrada: nombres, ruleta, botón, panel de artículos plegado */
+:root{color-scheme:light dark;--bg:light-dark(#f5f0e8,#0f1829);--ink:light-dark(#1f2f4a,#eef0ec);--soft:light-dark(#5a6a7d,#a9b6c4);--rim:light-dark(#24395a,#8ea7bf);--card:light-dark(#fffdf9,#18243a);--line:light-dark(#ddd3c4,#2e3d57);--leaf:light-dark(#7d9a8d,#5f7f72);--btn:light-dark(#24395a,#b9d2ca);--btnInk:light-dark(#ffffff,#0f1829)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid #5d7a9c;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="sprig" viewBox="0 0 200 200">
+    <path d="M6 196C50 150 94 104 192 10" fill="none" stroke="currentColor" stroke-width="2.4"/>
+    <g fill="currentColor">
+      <circle cx="40" cy="182" r="11" opacity=".75"/><circle cx="42" cy="142" r="12" opacity=".9"/>
+      <circle cx="84" cy="134" r="12" opacity=".7"/><circle cx="86" cy="94" r="13" opacity=".95"/>
+      <circle cx="128" cy="86" r="12" opacity=".75"/><circle cx="130" cy="46" r="11" opacity=".9"/>
+      <circle cx="166" cy="50" r="10" opacity=".7"/><circle cx="170" cy="14" r="9" opacity=".85"/>
+    </g>
+  </symbol>
+</svg>
+
+<main class="page">
+<style>
+.page{position:relative;max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px) 64px;display:flex;flex-direction:column;align-items:center;text-align:center;isolation:isolate}
+.sprig{position:absolute;width:clamp(110px,22vw,220px);height:auto;aspect-ratio:1;color:var(--leaf);opacity:.45;z-index:-1;pointer-events:none}
+.tl{top:0;left:0;transform:scaleY(-1)}.br{bottom:0;right:0;transform:scaleX(-1)}
+.names{font:italic 500 clamp(42px,7vw,60px)/1.05 "Cormorant Garamond",Georgia,serif;margin:0}
+h1{font:600 clamp(28px,4vw,36px)/1.1 "Cormorant Garamond",Georgia,serif;margin:4px 0 6px;text-wrap:balance}
+.sub{margin:0;color:var(--soft);max-width:34em}
+.date{margin:4px 0 0;font:italic 500 19px/1.3 "Cormorant Garamond",Georgia,serif;color:var(--soft)}
+</style>
+<svg class="sprig tl" aria-hidden="true"><use href="#sprig"/></svg>
+<svg class="sprig br" aria-hidden="true"><use href="#sprig"/></svg>
+
+<header>
+  <p class="names">Steve &amp; Pamela</p>
+  <h1>Ruleta de recuerdos</h1>
+  <p class="sub">Gira la ruleta y descubre qué te llevas de nuestra boda.</p>
+  <p class="date">12 de diciembre de 2026 · La Antigua Guatemala</p>
+</header>
+
+<style>
+.stage{position:relative;width:clamp(260px,min(88vw,64vh),480px);aspect-ratio:1;margin:clamp(22px,3vw,34px) auto 0}
+#wheel{width:100%;height:100%;display:block;transform:rotate(0deg);transition:transform 5.4s cubic-bezier(.13,.72,.1,1);filter:drop-shadow(0 14px 22px rgb(20 32 54/.22))}
+#wheel text{font-family:Jost,system-ui,sans-serif;font-weight:500}
+.rim{fill:none;stroke:var(--rim);stroke-width:12}.bulb{fill:var(--bg)}.blank{fill:var(--card);stroke:var(--line);stroke-width:2}
+.pin{position:absolute;left:50%;top:-1.5%;width:clamp(26px,7.5%,36px);height:auto;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 3px 4px rgb(0 0 0/.25))}
+.pp{fill:var(--btn)}.pc{fill:var(--card)}
+.hub{position:absolute;left:50%;top:50%;width:23%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:4px solid var(--card);background:var(--btn);color:var(--btnInk);padding:0;z-index:2;box-shadow:0 4px 14px rgb(0 0 0/.25);display:grid;place-content:center;line-height:1}
+.hub b{font:600 clamp(20px,4.2vw,30px)/1 "Cormorant Garamond",Georgia,serif}
+.hub span{font-size:13px;font-weight:500;margin-top:4px}
+.hub:disabled,.go:disabled{cursor:default}
+.empty{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:22%;color:var(--soft)}
+.empty[hidden]{display:none}
+.go{margin-top:24px;min-height:54px;padding:0 38px;border:0;border-radius:999px;background:var(--btn);color:var(--btnInk);font-weight:600;font-size:17px;box-shadow:0 6px 16px rgb(20 32 54/.2)}
+.go:disabled{opacity:.55}
+</style>
+<section class="stage" aria-label="Ruleta de artículos">
+  <svg class="pin" viewBox="0 0 34 44" aria-hidden="true"><path class="pp" d="M17 43C10 31 2 23 2 16A15 15 0 0 1 32 16C32 23 24 31 17 43Z"/><circle class="pc" cx="17" cy="16" r="5"/></svg>
+  <svg id="wheel" viewBox="-200 -200 400 400" role="img" aria-label="Ruleta con los artículos de merch"></svg>
+  <button class="hub" id="hub" aria-label="Girar la ruleta"><b>S&amp;P</b><span>Girar</span></button>
+  <p class="empty" id="empty" hidden>Agrega artículos abajo para poder girar.</p>
+</section>
+<button class="go" id="go">Girar la ruleta</button>
+
+<style>
+.admin{width:min(560px,100%);margin-top:40px;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.admin summary{list-style:none;cursor:pointer;padding:12px 20px;min-height:54px;display:flex;align-items:center;gap:10px;font-weight:500}
+.admin summary::-webkit-details-marker{display:none}
+.admin summary .n{color:var(--soft);font-weight:400;margin-left:auto}
+.admin summary::after{content:"+";font-size:22px;color:var(--soft);width:20px;text-align:center}
+.admin[open] summary::after{content:"–"}
+.inner{padding:0 20px 20px}
+.addf{display:flex;gap:8px}
+.addf input{flex:1;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px}
+.add{min-height:46px;padding:0 18px;border:0;border-radius:12px;background:var(--btn);color:var(--btnInk);font-weight:600}
+.msg{min-height:22px;margin:6px 2px 2px;font-size:14px;color:var(--soft)}
+.list{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.list li{display:flex;align-items:center;padding-left:12px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;margin-right:8px;flex:none;box-shadow:0 0 0 1px rgb(0 0 0/.08)}
+.x{width:44px;height:40px;border:0;background:none;border-radius:999px;font-size:20px;line-height:1;color:var(--soft)}
+.x:hover{color:var(--ink)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap;font-size:14px;color:var(--soft)}
+.reset{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;font-size:14px}
+</style>
+<details class="admin" id="admin">
+  <summary>Administrar artículos <span class="n" id="count"></span></summary>
+  <div class="inner">
+    <form class="addf" id="addf" autocomplete="off">
+      <label for="newItem" class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Nuevo artículo</label>
+      <input id="newItem" maxlength="40" placeholder="Nuevo artículo, por ejemplo Abanicos">
+      <button class="add" type="submit">Agregar</button>
+    </form>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <ul class="list" id="list"></ul>
+    <div class="foot">
+      <span>Los cambios se guardan en este dispositivo.</span>
+      <button class="reset" id="reset" type="button">Restaurar lista original</button>
+    </div>
+  </div>
+</details>
+</main>
+
+<style>
+.veil{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;background:rgb(15 24 41/.55);backdrop-filter:blur(3px)}
+.veil[hidden]{display:none}
+.card{background:var(--card);color:var(--ink);border-radius:22px;padding:34px 26px 18px;width:min(420px,100%);text-align:center;box-shadow:0 24px 60px rgb(0 0 0/.3);animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.card .k{margin:0;font:italic 500 30px/1 "Cormorant Garamond",Georgia,serif;color:var(--soft)}
+.card h2{font:600 clamp(36px,9vw,48px)/1.05 "Cormorant Garamond",Georgia,serif;margin:12px 0 10px;text-wrap:balance;overflow-wrap:anywhere}
+.card p.t{margin:0 0 22px;color:var(--soft)}
+.ok{min-height:50px;padding:0 40px;border:0;border-radius:999px;background:var(--btn);color:var(--btnInk);font-weight:600}
+.out{display:block;margin:10px auto 0;min-height:44px;background:none;border:0;color:var(--soft);text-decoration:underline;font-size:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:11;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 18px;border-radius:999px;background:var(--ink);color:var(--bg);max-width:calc(100% - 32px);box-shadow:0 8px 24px rgb(0 0 0/.25)}
+.toast[hidden]{display:none}
+.toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast button{min-height:44px;padding:0 12px;border:0;background:none;color:inherit;font-weight:600;text-decoration:underline;flex:none}
+</style>
+<div class="veil" id="veil" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="won">
+    <p class="k">¡Te tocó!</p>
+    <h2 id="won"></h2>
+    <p class="t">Gracias por celebrar con nosotros.</p>
+    <button class="ok" id="ok">Listo</button>
+    <button class="out" id="out">Se agotó: quitar de la ruleta</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden><span id="tmsg"></span><button id="undo">Deshacer</button></div>
+
+<script>
+{
+const DEF=["Pachones","Clanclas","Llaveros","Destapadores","Lapiceros","Tictacs","Fundas para cerezas","Botellas","Sudaderos","Playeras","Gorras","Tarros"];
+const KEY="ruleta-merch-boda-v1";
+const PAL=[["#24395a","#ffffff"],["#b9d2ca","#1f2f4a"],["#6f8f83","#ffffff"],["#e8dccb","#1f2f4a"],["#5d7a9c","#ffffff"],["#c7d1b6","#1f2f4a"]];
+const $=id=>document.getElementById(id);
+const wheel=$("wheel"),list=$("list"),go=$("go"),hub=$("hub"),veil=$("veil"),won=$("won"),toast=$("toast"),msg=$("msg"),input=$("newItem"),reset=$("reset");
+const slow=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let items=load(),rot=0,spinning=false,undoFn=null,tt=0,armed=0,at=0;
+
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v)&&v.every(s=>typeof s==="string"))return v}catch(e){}return DEF.slice()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function col(i,n){let k=i%PAL.length;if(n>1&&i===n-1&&k===0)k=2;return PAL[k]}
+function rnd(){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296}catch(e){return Math.random()}}
+const cut=t=>t.length>22?t.slice(0,21)+"…":t;
+function split(t,n){
+  if(t.length<=12||n>18||!t.includes(" "))return[cut(t)];
+  const mid=t.length/2;let b=-1;
+  for(let i=0;i<t.length;i++)if(t[i]===" "&&(b<0||Math.abs(i-mid)<Math.abs(b-mid)))b=i;
+  return[cut(t.slice(0,b)),cut(t.slice(b+1))];
+}
+
+function draw(){
+  const n=items.length,R=180;let s="";
+  if(!n)s=`<circle r="${R}" class="blank"/>`;
+  else{
+    const a=360/n,arc=2*Math.PI*112/n;
+    for(let i=0;i<n;i++){
+      const[bg,fg]=col(i,n);
+      if(n===1)s+=`<circle r="${R}" fill="${bg}"/>`;
+      else{
+        const t1=i*a*Math.PI/180,t2=(i+1)*a*Math.PI/180,p=v=>v.toFixed(2);
+        s+=`<path d="M0 0L${p(R*Math.sin(t1))} ${p(-R*Math.cos(t1))}A${R} ${R} 0 ${a>180?1:0} 1 ${p(R*Math.sin(t2))} ${p(-R*Math.cos(t2))}Z" fill="${bg}" stroke="#fffdf9" stroke-width="1.5"/>`;
+      }
+      const ls=split(items[i],n),longest=Math.max(...ls.map(l=>l.length));
+      const fs=Math.max(8,Math.min(16,arc*(ls.length>1?.24:.42),112/(longest*.56)));
+      if(n===1){s+=`<text x="0" y="-96" text-anchor="middle" fill="${fg}" font-size="20">${esc(cut(items[0]))}</text>`;continue}
+      const m=i*a+a/2;
+      const body=ls.length>1
+        ?`<tspan x="0" y="${(-.2*fs).toFixed(1)}">${esc(ls[0])}</tspan><tspan x="0" y="${(.9*fs).toFixed(1)}">${esc(ls[1])}</tspan>`
+        :`<tspan x="0" y="${(.35*fs).toFixed(1)}">${esc(ls[0])}</tspan>`;
+      s+=`<text transform="rotate(${(m-90).toFixed(2)}) translate(166 0)" text-anchor="end" fill="${fg}" font-size="${fs.toFixed(1)}">${body}</text>`;
+    }
+  }
+  s+=`<circle r="186" class="rim"/>`;
+  for(let i=0;i<24;i++){const t=i*15*Math.PI/180;s+=`<circle cx="${(186*Math.sin(t)).toFixed(2)}" cy="${(-186*Math.cos(t)).toFixed(2)}" r="2.6" class="bulb"/>`}
+  wheel.innerHTML=s;
+}
+
+function render(){
+  draw();
+  list.innerHTML=items.map((t,i)=>`<li><span class="dot" style="background:${col(i,items.length)[0]}"></span>${esc(t)}<button class="x" type="button" data-i="${i}" aria-label="Quitar ${esc(t)}">×</button></li>`).join("");
+  $("count").textContent=items.length===1?"1 artículo":items.length+" artículos";
+  const none=!items.length;
+  $("empty").hidden=!none;hub.hidden=none;
+  go.disabled=none||spinning;hub.disabled=spinning;
+}
+
+function spin(){
+  if(spinning||!items.length)return;
+  closeT();spinning=true;go.disabled=true;hub.disabled=true;
+  const n=items.length,a=360/n,k=Math.min(n-1,Math.floor(rnd()*n)),j=(rnd()-.5)*a*.7;
+  const want=((360-(k*a+a/2+j))%360+360)%360,cur=((rot%360)+360)%360;
+  let d=want-cur;if(d<0)d+=360;
+  rot+=(slow?0:360*6)+d;
+  wheel.style.transform=`rotate(${rot}deg)`;
+  setTimeout(()=>{spinning=false;go.disabled=false;hub.disabled=false;show(items[k])},slow?150:5550);
+}
+
+function show(name){won.textContent=name;veil.hidden=false;$("ok").focus()}
+function hide(){veil.hidden=true;go.focus()}
+
+function remove(i){
+  if(spinning||i<0||i>=items.length)return;
+  const name=items[i];items.splice(i,1);save();render();
+  showT(`Quitaste «${name}»`,()=>{if(!items.some(x=>x.toLowerCase()===name.toLowerCase()))items.splice(Math.min(i,items.length),0,name);save();render()});
+}
+function showT(text,fn){$("tmsg").textContent=text;undoFn=fn;toast.hidden=false;clearTimeout(tt);tt=setTimeout(closeT,6000)}
+function closeT(){toast.hidden=true;undoFn=null}
+
+go.addEventListener("click",spin);
+hub.addEventListener("click",spin);
+$("ok").addEventListener("click",hide);
+$("out").addEventListener("click",()=>{const i=items.indexOf(won.textContent);hide();remove(i)});
+veil.addEventListener("click",e=>{if(e.target===veil)hide()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!veil.hidden)hide()});
+$("undo").addEventListener("click",()=>{if(undoFn)undoFn();closeT()});
+list.addEventListener("click",e=>{const b=e.target.closest(".x");if(b)remove(+b.dataset.i)});
+
+$("addf").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(spinning){msg.textContent="Espera a que la ruleta se detenga.";return}
+  const v=input.value.trim().replace(/\s+/g," ");
+  if(!v){msg.textContent="Escribe el nombre del artículo.";return}
+  if(items.some(x=>x.toLowerCase()===v.toLowerCase())){msg.textContent=`«${v}» ya está en la ruleta.`;return}
+  if(items.length>=40){msg.textContent="La ruleta admite hasta 40 artículos.";return}
+  items.push(v);save();render();input.value="";msg.textContent=`Agregaste «${v}».`;input.focus();
+});
+
+reset.addEventListener("click",()=>{
+  if(spinning)return;
+  if(!armed){armed=1;reset.textContent="Toca otra vez para confirmar";clearTimeout(at);at=setTimeout(()=>{armed=0;reset.textContent="Restaurar lista original"},4000);return}
+  armed=0;clearTimeout(at);reset.textContent="Restaurar lista original";
+  const prev=items.slice();items=DEF.slice();save();render();
+  showT("Lista original restaurada",()=>{items=prev;save();render()});
+});
+
+render();
+}
+</script>
+</body>
+</html>
