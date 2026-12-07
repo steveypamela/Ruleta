@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ruleta">
+<meta name="theme-color" content="#f5f0e8">
 <title>Ruleta de recuerdos</title>
 <meta name="claude:search" content="Ruleta de recuerdos para una boda: los invitados tocan Girar y la rueda elige al azar un artículo de merch, como pachones, llaveros, gorras o playeras. Incluye un panel para agregar o quitar artículos y deshacer cambios. Estilo elegante de papelería de boda en azul marino, azul polvoso, eucalipto y salvia, como una rueda de la fortuna de fiesta.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -153,8 +157,8 @@ h1{font:600 clamp(28px,4vw,36px)/1.1 "Cormorant Garamond",Georgia,serif;margin:4
 
 <script>
 {
-const DEF=["Pachón","Clancla","Llavero","Destapador","Lapicero","Tictac","Funda para cereza","Botella","Sudadero","Playera","Gorra","Tarro"];
-const REN={"Pachones":"Pachón","Clanclas":"Clancla","Llaveros":"Llavero","Destapadores":"Destapador","Lapiceros":"Lapicero","Tictacs":"Tictac","Fundas para cerezas":"Funda para cereza","Botellas":"Botella","Sudaderos":"Sudadero","Playeras":"Playera","Gorras":"Gorra","Tarros":"Tarro"};
+const DEF=["Pachón","Chanclas","Llavero","Destapador","Lapicero","Tictac","Funda para cerveza","Botella","Sudadero","Playera","Gorra","Tarro"];
+const REN={"Pachones":"Pachón","Clanclas":"Chanclas","Clancla":"Chanclas","Llaveros":"Llavero","Destapadores":"Destapador","Lapiceros":"Lapicero","Tictacs":"Tictac","Fundas para cerezas":"Funda para cerveza","Funda para cereza":"Funda para cerveza","Botellas":"Botella","Sudaderos":"Sudadero","Playeras":"Playera","Gorras":"Gorra","Tarros":"Tarro"};
 const KEY="ruleta-merch-boda-v1";
 const PAL=[["#24395a","#ffffff"],["#b9d2ca","#1f2f4a"],["#6f8f83","#ffffff"],["#e8dccb","#1f2f4a"],["#5d7a9c","#ffffff"],["#c7d1b6","#1f2f4a"]];
 const $=id=>document.getElementById(id);
@@ -261,6 +265,9 @@ reset.addEventListener("click",()=>{
 });
 
 render();
+
+/* Modo sin internet: guarda la página en el iPad la primera vez que se abre con internet */
+if("serviceWorker" in navigator&&window.isSecureContext){try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}
 }
 </script>
 </body>
